@@ -13,7 +13,14 @@ import {
   YAxis,
 } from "recharts";
 import { useToast, useWallet } from "@/app/providers";
-import { BALANCE_HISTORY, PORTFOLIO_CASH, POSITIONS, RESOLVED, getMarket } from "@/lib/data";
+import {
+  BALANCE_HISTORY,
+  PORTFOLIO_CASH,
+  POSITIONS,
+  RESOLVED,
+  STARTING_BALANCE,
+  getMarket,
+} from "@/lib/data";
 import { EASE, cn, fadeUp, fmtDate, fmtUSD } from "@/lib/utils";
 
 function BalanceTooltip({ active, payload, label }: any) {
@@ -64,7 +71,8 @@ export default function PortfolioPage() {
   const potentialPayout = rows.reduce((s, r) => s + r.payout, 0);
   const cash = PORTFOLIO_CASH + cashBonus;
   const totalValue = cash + positionsValue;
-  const totalPnl = totalValue - 10_000;
+  const totalPnl = totalValue - STARTING_BALANCE;
+  const pnlPct = STARTING_BALANCE > 0 ? (totalPnl / STARTING_BALANCE) * 100 : null;
 
   const claimables = RESOLVED.filter((r) => r.result === "won" && !claimed.has(r.id));
 
@@ -84,8 +92,10 @@ export default function PortfolioPage() {
     { label: "Positions value", value: fmtUSD(positionsValue), tone: "" },
     {
       label: "Total P&L",
-      value: `${totalPnl >= 0 ? "+" : ""}${fmtUSD(totalPnl)} (${totalPnl >= 0 ? "+" : ""}${((totalPnl / 10_000) * 100).toFixed(1)}%)`,
-      tone: totalPnl >= 0 ? "text-mint" : "text-rose",
+      value: `${totalPnl > 0 ? "+" : ""}${fmtUSD(totalPnl)}${
+        pnlPct !== null ? ` (${totalPnl > 0 ? "+" : ""}${pnlPct.toFixed(1)}%)` : ""
+      }`,
+      tone: totalPnl > 0 ? "text-mint" : totalPnl < 0 ? "text-rose" : "",
     },
     { label: "Potential payout", value: fmtUSD(potentialPayout), tone: "" },
   ];
@@ -142,7 +152,8 @@ export default function PortfolioPage() {
                 <TrendingUp className="h-4 w-4 text-mint" strokeWidth={1.5} />
                 <p className="mono-label">Account value · 90 days</p>
               </div>
-              <div className="mt-5 h-56">
+              {BALANCE_HISTORY.length > 1 ? (
+                <div className="mt-5 h-56">
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={BALANCE_HISTORY} margin={{ top: 6, right: 0, left: -8, bottom: 0 }}>
                     <defs>
@@ -182,7 +193,16 @@ export default function PortfolioPage() {
                     />
                   </AreaChart>
                 </ResponsiveContainer>
-              </div>
+                </div>
+              ) : (
+                <div className="mt-5 flex h-56 flex-col items-center justify-center rounded-2xl border border-white/[0.06] bg-white/[0.02] text-center">
+                  <p className="tnum font-mono text-4xl font-medium text-ink">$0.00</p>
+                  <p className="mt-3 max-w-[250px] text-xs leading-relaxed text-ink-faint">
+                    Fresh book. Your account value starts charting the moment
+                    your first position opens.
+                  </p>
+                </div>
+              )}
             </div>
           </motion.div>
 
@@ -238,6 +258,7 @@ export default function PortfolioPage() {
         {/* open positions */}
         <motion.div {...fadeUp} className="mt-14">
           <h2 className="text-2xl font-semibold tracking-[-0.02em]">Open positions</h2>
+          {rows.length > 0 ? (
           <div className="bezel mt-5 overflow-hidden">
             <div className="bezel-core overflow-x-auto">
               <table className="w-full min-w-[760px] text-left">
@@ -303,17 +324,37 @@ export default function PortfolioPage() {
               </table>
             </div>
           </div>
+          ) : (
+            <div className="bezel mt-5">
+              <div className="bezel-core flex flex-col items-center px-6 py-16 text-center">
+                <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/[0.08] bg-white/[0.03]">
+                  <TrendingUp className="h-5 w-5 text-ink-faint" strokeWidth={1.5} />
+                </span>
+                <p className="mt-5 font-medium">No open positions</p>
+                <p className="mt-1.5 max-w-xs text-sm text-ink-dim">
+                  Pick a market, buy the side you believe, and it shows up here
+                  with live P&L.
+                </p>
+                <Link href="/markets" className="btn-primary mt-6 px-6 py-2.5">
+                  Browse markets
+                </Link>
+              </div>
+            </div>
+          )}
+          {rows.length > 0 && (
           <p className="mt-3 font-mono text-[11px] text-ink-faint">
-            Open P&L: {" "}
+            Open P&L:{" "}
             <span className={openPnl >= 0 ? "text-mint" : "text-rose"}>
               {openPnl >= 0 ? "+" : ""}
               {fmtUSD(openPnl)}
             </span>{" "}
             · Payout shows the settlement value if every position resolves in your favor.
           </p>
+          )}
         </motion.div>
 
         {/* resolved */}
+        {RESOLVED.length > 0 && (
         <motion.div {...fadeUp} className="mt-14">
           <h2 className="text-2xl font-semibold tracking-[-0.02em]">Resolved markets</h2>
           <div className="mt-5 grid gap-4 md:grid-cols-3">
@@ -352,6 +393,7 @@ export default function PortfolioPage() {
             ))}
           </div>
         </motion.div>
+        )}
       </div>
     </div>
   );

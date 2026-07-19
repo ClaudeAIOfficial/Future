@@ -17,7 +17,7 @@ export function fmtUSD(n: number, opts?: { compact?: boolean }) {
     style: "currency",
     currency: "USD",
     maximumFractionDigits: 2,
-    minimumFractionDigits: n % 1 === 0 ? 0 : 2,
+    minimumFractionDigits: 2,
   });
 }
 

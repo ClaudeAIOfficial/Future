@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { Crown } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { useWallet } from "@/app/providers";
 import { LEADERBOARD, YOUR_RANK } from "@/lib/data";
@@ -71,6 +72,8 @@ export default function LeaderboardPage() {
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.45, ease: EASE }}
           >
+            {rows.length > 0 ? (
+              <>
             {/* podium */}
             <div className="mt-12 grid gap-4 sm:grid-cols-3">
               {podium.map((e, i) => (
@@ -208,6 +211,43 @@ export default function LeaderboardPage() {
             <p className="mt-4 font-mono text-[11px] text-ink-faint">
               Ranked by realized profit. Ties break on volume. Updated every hour.
             </p>
+              </>
+            ) : (
+              <div className="bezel-lg mt-12">
+                <div className="bezel-core-lg relative flex flex-col items-center overflow-hidden px-6 py-20 text-center sm:py-24">
+                  <div
+                    className="pointer-events-none absolute inset-0"
+                    style={{
+                      background:
+                        "radial-gradient(30rem 14rem at 50% 0%, rgba(45,227,160,0.08), transparent 65%)",
+                    }}
+                  />
+                  <span className="relative flex h-14 w-14 items-center justify-center rounded-2xl border border-mint/25 bg-mint-ghost">
+                    <Crown className="h-6 w-6 text-mint" strokeWidth={1.5} />
+                  </span>
+                  <p className="eyebrow relative mt-7">Season 1</p>
+                  <h2 className="relative mt-4 text-2xl font-semibold tracking-[-0.02em] sm:text-3xl">
+                    The board is clean
+                  </h2>
+                  <p className="relative mt-3 max-w-sm text-sm leading-relaxed text-ink-dim">
+                    Rankings were reset for launch. Realized profit decides who
+                    shows up here — the first settled trades write the first
+                    names.
+                  </p>
+                  <div className="relative mt-8 flex flex-wrap justify-center gap-3">
+                    <Link href="/markets" className="btn-primary px-6 py-2.5">
+                      Browse markets
+                    </Link>
+                    <Link href="/create" className="btn-ghost px-6 py-2.5">
+                      Create a market
+                    </Link>
+                  </div>
+                  <p className="relative mt-8 font-mono text-[10px] uppercase tracking-[0.16em] text-ink-faint">
+                    You · unranked · 0 markets traded
+                  </p>
+                </div>
+              </div>
+            )}
           </motion.div>
         </AnimatePresence>
       </div>

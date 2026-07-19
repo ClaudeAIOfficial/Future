@@ -453,109 +453,32 @@ export const SITE_STATS = {
 
 /* ---------- leaderboard ---------- */
 
-const LB_BASE: Array<Omit<LeaderboardEntry, "rank">> = [
-  { name: "vol_smile", address: "0x8c1d…41af", pnl: 284_310, volume: 3_920_000, winRate: 71, markets: 214 },
-  { name: "macro_mia", address: "0x77e2…0b9c", pnl: 241_875, volume: 5_140_000, winRate: 64, markets: 402 },
-  { name: "deltaneutral", address: "0x19f4…c2d8", pnl: 198_540, volume: 8_610_000, winRate: 58, markets: 771 },
-  { name: "hoodwatcher", address: "0x3ab9…77e0", pnl: 172_030, volume: 2_260_000, winRate: 69, markets: 188 },
-  { name: "basisqueen", address: "0x52c7…9d13", pnl: 149_760, volume: 4_480_000, winRate: 61, markets: 356 },
-  { name: "trench_kb", address: "0xe80a…5b6f", pnl: 121_495, volume: 1_890_000, winRate: 66, markets: 240 },
-  { name: "satoshi_jr", address: "0x6f2e…aa41", pnl: 104_210, volume: 2_730_000, winRate: 57, markets: 305 },
-  { name: "clara.eth", address: "0xb4d0…218c", pnl: 92_684, volume: 1_410_000, winRate: 72, markets: 129 },
-  { name: "perpsdegen", address: "0x0d5c…f7e3", pnl: 81_920, volume: 6_050_000, winRate: 52, markets: 918 },
-  { name: "yield_andy", address: "0x9e77…30b2", pnl: 74_455, volume: 1_120_000, winRate: 63, markets: 154 },
-];
-
-const LB_FACTOR: Record<LeaderboardPeriod, number> = {
-  day: 0.012,
-  week: 0.09,
-  month: 0.34,
-  all: 1,
+// Reset for launch — season 1 opens with a clean board. Rows appear as real
+// trades settle; the shapes below are what the UI renders when they do.
+export const LEADERBOARD: Record<LeaderboardPeriod, LeaderboardEntry[]> = {
+  day: [],
+  week: [],
+  month: [],
+  all: [],
 };
 
-export const LEADERBOARD: Record<LeaderboardPeriod, LeaderboardEntry[]> = (
-  ["day", "week", "month", "all"] as LeaderboardPeriod[]
-).reduce(
-  (acc, period) => {
-    const rng = mulberry32(hashSeed("lb:" + period));
-    const rows = LB_BASE.map((e) => ({
-      ...e,
-      pnl: Math.round(e.pnl * LB_FACTOR[period] * (0.7 + rng() * 0.8)),
-      volume: Math.round(e.volume * LB_FACTOR[period] * (0.7 + rng() * 0.8)),
-      winRate: Math.min(84, Math.max(41, Math.round(e.winRate + (rng() - 0.5) * 10))),
-      markets: Math.max(3, Math.round(e.markets * (period === "all" ? 1 : LB_FACTOR[period] * 2.4))),
-    }))
-      .sort((a, b) => b.pnl - a.pnl)
-      .map((e, i) => ({ ...e, rank: i + 1 }));
-    acc[period] = rows;
-    return acc;
-  },
-  {} as Record<LeaderboardPeriod, LeaderboardEntry[]>
-);
-
 export const YOUR_RANK: Record<LeaderboardPeriod, { rank: number; pnl: number; volume: number; winRate: number; markets: number }> = {
-  day: { rank: 412, pnl: 96, volume: 1_240, winRate: 60, markets: 3 },
-  week: { rank: 318, pnl: 611, volume: 8_420, winRate: 63, markets: 9 },
-  month: { rank: 264, pnl: 1_874, volume: 27_300, winRate: 61, markets: 22 },
-  all: { rank: 247, pnl: 2_847, volume: 64_900, winRate: 62, markets: 41 },
+  day: { rank: 0, pnl: 0, volume: 0, winRate: 0, markets: 0 },
+  week: { rank: 0, pnl: 0, volume: 0, winRate: 0, markets: 0 },
+  month: { rank: 0, pnl: 0, volume: 0, winRate: 0, markets: 0 },
+  all: { rank: 0, pnl: 0, volume: 0, winRate: 0, markets: 0 },
 };
 
 /* ---------- portfolio ---------- */
+// Fresh book — the demo account starts at zero. Deposit/positions flow in
+// as trades happen; the portfolio page renders empty states until then.
 
-export const PORTFOLIO_CASH = 6_214.5;
+export const STARTING_BALANCE = 0;
 
-export const POSITIONS: Position[] = [
-  { marketId: "btc-150k", side: "YES", shares: 850, avgPrice: 0.29 },
-  { marketId: "rh-1b-tvl", side: "YES", shares: 1200, avgPrice: 0.44 },
-  { marketId: "nvda-200", side: "NO", shares: 600, avgPrice: 0.55 },
-  { marketId: "fed-sept-cut", side: "YES", shares: 450, avgPrice: 0.63 },
-  { marketId: "doge-1", side: "NO", shares: 2000, avgPrice: 0.84 },
-];
+export const PORTFOLIO_CASH = 0;
 
-export const RESOLVED: ResolvedPosition[] = [
-  {
-    id: "res-1",
-    question: "Will Bitcoin close above $100,000 in June?",
-    side: "YES",
-    shares: 500,
-    result: "won",
-    payout: 500,
-    resolvedOn: "2026-07-01",
-    claimed: false,
-  },
-  {
-    id: "res-2",
-    question: "Will May CPI come in below 3.2% YoY?",
-    side: "YES",
-    shares: 320,
-    result: "won",
-    payout: 320,
-    resolvedOn: "2026-06-11",
-    claimed: true,
-  },
-  {
-    id: "res-3",
-    question: "Will Robinhood Chain launch native perps by June?",
-    side: "YES",
-    shares: 400,
-    result: "lost",
-    payout: 0,
-    resolvedOn: "2026-07-01",
-    claimed: true,
-  },
-];
+export const POSITIONS: Position[] = [];
 
-export const BALANCE_HISTORY: PricePoint[] = (() => {
-  const rng = mulberry32(hashSeed("balance"));
-  const out: PricePoint[] = [];
-  let v = 10_000;
-  const target = 12_847;
-  for (let i = 0; i < 30; i++) {
-    const t = DATA_END - (29 - i) * 3 * DAY;
-    const drift = (target - v) / (30 - i);
-    v = Math.max(8_600, v + drift * 1.2 + (rng() - 0.48) * 320);
-    out.push({ t: label(t), p: Math.round(v) });
-  }
-  out[29] = { ...out[29], p: target };
-  return out;
-})();
+export const RESOLVED: ResolvedPosition[] = [];
+
+export const BALANCE_HISTORY: PricePoint[] = [];
